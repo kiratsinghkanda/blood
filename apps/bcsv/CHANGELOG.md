@@ -6,6 +6,7 @@ prints is the one this file names.
 
 ## Unreleased
 
+- `--completions bash|zsh|fish` prints a shell completion script instead of the help page.
 - Added `index [-o|--output PATH] [--stride N] FILE` to build a compact row-offset sidecar index
   (default `FILE.idx`, `--stride 256`; supports `--jobs N`).
 - Removed `--self-update` (releases are installed and upgraded via package managers or release

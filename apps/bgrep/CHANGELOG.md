@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `-f`/`--file` skips a leading UTF-8 BOM, so the first pattern of a file saved as "UTF-8 with BOM" matches.
+
 ## 0.1.9 — 2026-12-15
 
 - Ignore files that are FIFOs or unbounded devices such as `/dev/zero` are skipped instead of hanging.

@@ -156,7 +156,7 @@ stdin, the file name is left off unless you pass `-H`, so `-c` prints `N` instea
 | Flag | Meaning |
 |---|---|
 | `-e`, `--regexp PATTERN` | Pattern to search for (repeatable) |
-| `-f`, `--file FILE` | Read patterns from FILE, one per line |
+| `-f`, `--file FILE` | Read patterns from FILE, one per line (a leading UTF-8 BOM is skipped) |
 | `-F`, `--fixed-strings` | Treat patterns as literal strings |
 | `-U`, `--multiline`, `--no-multiline` | Let matches span lines, or don't |
 | `--multiline-dotall`, `--no-multiline-dotall` | Let `.` match newlines under `-U`, or don't |

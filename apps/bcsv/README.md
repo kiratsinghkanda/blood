@@ -21,6 +21,7 @@ bcsv --jobs 8 stats amount data.csv
 - `filter COL OP VAL` — `==`, `!=`, `contains`, `>`, `<`, `>=`, `<=`.
 - `slice [--start N] [--len M]` — zero-based data window, keeping the header.
 - `to-tsv`, `to-json`, `dump` — streaming format conversions.
+- `--completions SHELL` — print a shell completion script (`bash`, `zsh`, or `fish`).
 
 ## Sidecar index (`.idx`) freshness
 
