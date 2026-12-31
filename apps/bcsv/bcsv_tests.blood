@@ -3521,10 +3521,17 @@ test "--completions prints a script for bash, zsh and fish instead of the help p
                 for cmd in ALL_CMDS { assert out.contains(cmd.name()) }
                 assert !out.contains("COL OP VAL")
                 assert out.contains("delimiter")
+                assert out.contains("completions")
             }
         }
         assert std.sys.Stdio.Capture.stderr_text()? == ""
     }
+    // Every verb ends in FILE, after its own operands, and FILE completes to a path.
+    let zsh = cli.complete(completion_spec(), .Zsh)
+    let files: u64 = 0
+    for line in zsh.lines() { if line.contains(":FILE:_files") { files += 1 } }
+    assert files == ALL_CMDS.len
+    assert zsh.contains("'4:FILE:_files'")
     assert words_message(["--completions", "bogus"]).contains("expected bash, zsh or fish")
     assert parse_words(["--help", "--completions", "bash"])?.action is .Help
     assert parse_words(["--completions", "bash", "--help"])?.action is .Help
