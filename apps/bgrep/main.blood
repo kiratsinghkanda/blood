@@ -176,7 +176,8 @@ pub fn Totals.add(mut t: Totals, other: Totals) {
     t.elapsed_ns += other.elapsed_ns
 }
 
-/// Reads newline-separated patterns from `-f`/`--file` sources (`-` reads stdin once).
+/// Reads newline-separated patterns from `-f`/`--file` sources (`-` reads stdin once), skipping a
+/// leading UTF-8 BOM in each.
 priv fn load_pattern_files(mut opts: Options) -> bool needs { std.os.Libc } fails { Fault } {
     let used_stdin: bool = false
     let raw: std.bytes.Bytes = std.bytes.Bytes.with_capacity(4096)
@@ -208,7 +209,7 @@ priv fn load_pattern_files(mut opts: Options) -> bool needs { std.os.Libc } fail
         }
         let v: [u8] = raw.view_of()
         let shown: str = if pf_os.is_dash() { "<stdin>" } else { pf_shown }
-        let lo: u64 = 0
+        let lo: u64 = if detect_bom(v) is .Utf8 { 3 } else { 0 }
         while lo < v.len {
             let nl: u64 = std.bytes.find_byte(v, lo, v.len, NL)
             let hi: u64 = nl

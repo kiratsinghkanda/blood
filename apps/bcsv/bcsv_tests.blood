@@ -3496,3 +3496,36 @@ test "filter preserves exact unsigned 64-bit integer ordering" {
     assert cmp_num(.Uint { v: std.u64.MAX }, .Float { v: std.f64.INFINITY }) == -1
     assert cmp_num(.Uint { v: 0 }, .Float { v: std.f64.NEG_INFINITY }) == 1
 }
+
+test "--completions prints a script for bash, zsh and fish instead of the help page" {
+    let cases = [
+        ("bash", cli.Shell.Bash, "complete "),
+        ("zsh", cli.Shell.Zsh, "#compdef"),
+        ("fish", cli.Shell.Fish, "complete "),
+    ]
+    provide { std.sys.SystemFs, std.sys.Stdio.Capture, StreamOnly } {
+        for (name, shell, marker) in cases {
+            let forms: Vec<Vec<str>> = [
+                ["--completions", name.clone()],
+                ["--completions=$name"],
+                ["count", "--completions", name.clone()],
+            ]
+            for words in forms {
+                assert parse_words(words)?.action == Action.Completion { shell }
+                std.sys.Stdio.Capture.clear_stdout()
+                assert exec_words(words) == 0
+                let out = std.sys.Stdio.Capture.stdout_text()?
+                assert out != usage()
+                assert out.contains(marker)
+                // Every verb is offered as a bare word, never as its help-page synopsis.
+                for cmd in ALL_CMDS { assert out.contains(cmd.name()) }
+                assert !out.contains("COL OP VAL")
+                assert out.contains("delimiter")
+            }
+        }
+        assert std.sys.Stdio.Capture.stderr_text()? == ""
+    }
+    assert words_message(["--completions", "bogus"]).contains("expected bash, zsh or fish")
+    assert parse_words(["--help", "--completions", "bash"])?.action is .Help
+    assert parse_words(["--completions", "bash", "--help"])?.action is .Help
+}

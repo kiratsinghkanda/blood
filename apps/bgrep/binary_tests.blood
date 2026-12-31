@@ -3823,3 +3823,32 @@ test "walked --binary searches, stdin --mmap, and CHUNK UTF-8 BOM peek boundarie
         }
     }
 }
+
+test "-f strips one leading UTF-8 BOM from each pattern file and keeps any other" {
+    provide { std.sys.SystemFs, std.os.Libc, std.tasks.Tasks.Deterministic } {
+        let root: str = std.os.temp_dir("/tmp", "b2_bgrep_pat_bom")?
+        defer t_cleanup(root)
+        let text = std.path.join(root, "plain.txt")
+        std.sys.Fs.write(text, b"alpha\r\nbeta\r\n")?
+        let one = std.path.join(root, "one.pat")
+        std.sys.Fs.write(one, b"\xEF\xBB\xBFalpha\r\nbeta\r\n")?
+        let two = std.path.join(root, "two.pat")
+        std.sys.Fs.write(two, b"\xEF\xBB\xBFgamma\n\xEF\xBB\xBFdelta\n")?
+        let only = std.path.join(root, "only.pat")
+        std.sys.Fs.write(only, b"\xEF\xBB\xBF")?
+
+        let o: Options = argv_opts(["-f", one.clone(), "-f", two.clone(), text.clone()])?
+        let _ = load_pattern_files(mut o)?
+        assert o.patterns == ["alpha", "beta", "gamma", "\u{FEFF}delta"]
+
+        for extra in ["-n", "-Fn"] {
+            let (_, out) = config_search(text, [extra.clone(), "-I", "-f", one.clone(), text.clone()], PathOrigin.Explicit)?
+            assert out == "1:alpha\r\n2:beta\r\n"
+        }
+
+        // A file holding only the marker has no patterns, like an empty file.
+        let none: Options = argv_opts(["-f", only.clone(), text.clone()])?
+        let _ = load_pattern_files(mut none)?
+        assert none.patterns.len() == 0
+    }
+}
