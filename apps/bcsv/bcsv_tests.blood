@@ -3532,6 +3532,7 @@ test "--completions prints a script for bash, zsh and fish instead of the help p
     for line in zsh.lines() { if line.contains(":FILE:_files") { files += 1 } }
     assert files == ALL_CMDS.len
     assert zsh.contains("'4:FILE:_files'")
+    assert zsh.contains("'2:OP:(contains)'")
     assert words_message(["--completions", "bogus"]).contains("expected bash, zsh or fish")
     assert parse_words(["--help", "--completions", "bash"])?.action is .Help
     assert parse_words(["--completions", "bash", "--help"])?.action is .Help

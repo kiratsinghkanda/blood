@@ -243,7 +243,8 @@ priv fn completion_spec() -> cli.Spec {
             .Select => complete_operand(mut spec, id, "COLS", "none"),
             .Filter => {
                 complete_operand(mut spec, id, "COL", "none")
-                complete_operand(mut spec, id, "OP", "== != contains > < >= <=")
+                // Only the word: bash splits words at `=`, `<` and `>`, so it would double a symbol.
+                complete_operand(mut spec, id, "OP", "contains")
                 complete_operand(mut spec, id, "VAL", "none")
             },
             _ => (),
